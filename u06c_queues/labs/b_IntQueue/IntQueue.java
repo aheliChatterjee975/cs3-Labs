@@ -1,53 +1,146 @@
-//© A+ Computer Science  -  www.apluscompsci.com
-//Name -
-//Date -
-//Class -
-//Lab  -
 
-//ArrayList of ints
-//or
-//array of ints
+import java.util.Arrays;
+import java.util.AbstractCollection;
+import java.util.Iterator;
+import java.util.Queue;
+import java.util.NoSuchElementException;
 
-import java.util.ArrayList;
-import static java.lang.System.*;
-
-public class IntQueue
+public class IntQueue extends AbstractCollection<Integer> implements Queue<Integer>
 {
-	//pick your storage for the queue
-	//you can use the an array or an ArrayList
+   private Integer[] myQueue;
+   private int size = 0;
 
-	//option 1
-	private int[] rayOfInts;
-	private int numInts;
+   // No-arg constructor uses a default capacity of 16.
+   public IntQueue() {
+      myQueue = new Integer[16];
+   }
 
-	//option 2
-	private ArrayList<Integer> listOfInts;
+   public IntQueue(int size) {
+      myQueue = new Integer[size];
+   }
 
-	public IntQueue()
-	{
-	}
+   // Returns the number of elements, not the capacity.
+   public int size() {
+      return size;
+   }
 
-	public void add(int item)
-	{
-	}
+   public boolean offer(Integer item) {
+      if (size == myQueue.length) {
+         return false;
+      }
 
-	public int remove()
-	{
-		return 0;
-	}
+      if (item == null) {
+         throw new NullPointerException();
+      }
 
-	public boolean isEmpty()
-	{
-		return false;
-	}
+      myQueue[size] = item;
+      size++;
+      return true;
+   }
 
-	public int peek()
-	{
-		return 0;
-	}
+   public Integer poll() {
+      if (isEmpty()) {
+         return null;
+      }
 
-	public String toString()
-	{
-		return "";
-	}
+      Integer removed = myQueue[0];
+
+      // Shift all remaining elements to the left.
+      for (int i = 0; i < size - 1; i++) {
+         myQueue[i] = myQueue[i + 1];
+      }
+
+      size--;
+      myQueue[size] = null;
+
+      return removed;
+   }
+
+   public Integer peek() {
+      if (isEmpty()) {
+         return null;
+      }
+
+      return myQueue[0];
+   }
+
+   // Calls offer() and throws an exception if full.
+   public boolean add(Integer item) {
+      if (!offer(item)) {
+         throw new IllegalStateException("Queue is full.");
+      }
+
+      return true;
+   }
+
+   // Calls poll() and throws an exception if empty.
+   public Integer remove() {
+      Integer removed = poll();
+
+      if (removed == null) {
+         throw new NoSuchElementException();
+      }
+
+      return removed;
+   }
+
+   // Calls peek() and throws an exception if empty.
+   public Integer element() {
+      Integer first = peek();
+
+      if (first == null) {
+         throw new NoSuchElementException();
+      }
+
+      return first;
+   }
+
+   public boolean isEmpty() {
+      return size == 0;
+   }
+
+   // Sets every spot in the array to null.
+   public void clear() {
+      for (int i = 0; i < myQueue.length; i++) {
+         myQueue[i] = null;
+      }
+
+      size = 0;
+   }
+
+   public String toString() {
+      return Arrays.toString(Arrays.copyOf(myQueue, size));
+   }
+
+   public Iterator<Integer> iterator() {
+      return new IntQueueIterator();
+   }
+
+   class IntQueueIterator implements Iterator<Integer> {
+      private int currentIndex = 0;
+
+      IntQueueIterator() { }
+
+      @Override
+      public boolean hasNext() {
+         return currentIndex < size;
+      }
+
+      @Override
+      public Integer next() {
+         if (!hasNext()) {
+            throw new NoSuchElementException();
+         }
+
+         return myQueue[currentIndex++];
+      }
+
+      @Override
+      public void remove() {
+         throw new UnsupportedOperationException(
+            "Remove operation is not supported."
+         );
+      }
+   }
 }
+
